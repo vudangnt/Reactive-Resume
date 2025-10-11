@@ -1,4 +1,4 @@
-import sanitizeHtml from "sanitize-html";
+import * as sanitizeHtml from "sanitize-html";
 import type { Config as UniqueNamesConfig } from "unique-names-generator";
 import { adjectives, animals, uniqueNamesGenerator } from "unique-names-generator";
 
@@ -60,7 +60,7 @@ export const parseLayoutLocator = (payload: SortablePayload | null): LayoutLocat
 export const sanitize = (html: string, options?: sanitizeHtml.IOptions) => {
   const allowedTags = (options?.allowedTags ?? []) as string[];
 
-  return sanitizeHtml(html, {
+  return sanitizeHtml.default(html, {
     ...options,
     allowedTags: [
       ...allowedTags,

@@ -11,10 +11,14 @@ export default defineConfig({
   build: {
     sourcemap: true,
     emptyOutDir: true,
+    commonjsOptions: {
+      include: [/sanitize-html/, /node_modules/],
+    },
   },
 
   define: {
     appVersion: JSON.stringify(process.env.npm_package_version),
+    global: 'globalThis',
   },
 
   server: {
@@ -29,6 +33,7 @@ export default defineConfig({
         ".po": "text",
       },
     },
+    include: ['sanitize-html'],
   },
 
   plugins: [
@@ -51,5 +56,9 @@ export default defineConfig({
     alias: {
       "@/client/": `${searchForWorkspaceRoot(process.cwd())}/apps/client/src/`,
     },
+  },
+
+  ssr: {
+    noExternal: ['sanitize-html'],
   },
 });

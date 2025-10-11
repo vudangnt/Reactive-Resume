@@ -301,12 +301,12 @@ export class AuthService {
       throw new BadRequestException(ErrorMessage.InvalidTwoFactorCode);
     }
 
-    // Create backup codes and store them in the database
+    // Create backup codes and store them in the database as JSON string
     const backupCodes = Array.from({ length: 8 }, () => randomBytes(5).toString("hex"));
 
     await this.userService.updateByEmail(email, {
       twoFactorEnabled: true,
-      secrets: { update: { twoFactorBackupCodes: backupCodes } },
+      secrets: { update: { twoFactorBackupCodes: JSON.stringify(backupCodes) } },
     });
 
     return { backupCodes };
@@ -322,7 +322,7 @@ export class AuthService {
 
     await this.userService.updateByEmail(email, {
       twoFactorEnabled: false,
-      secrets: { update: { twoFactorSecret: null, twoFactorBackupCodes: [] } },
+      secrets: { update: { twoFactorSecret: null, twoFactorBackupCodes: "[]" } },
     });
   }
 
@@ -361,9 +361,11 @@ export class AuthService {
     }
 
     // Remove the used backup code from the database
-    const backupCodes = user.secrets.twoFactorBackupCodes.filter((c) => c !== code);
+    const backupCodesArray: string[] = JSON.parse(user.secrets.twoFactorBackupCodes || "[]");
+    const updatedBackupCodes = backupCodesArray.filter((c: string) => c !== code);
+
     await this.userService.updateByEmail(email, {
-      secrets: { update: { twoFactorBackupCodes: backupCodes } },
+      secrets: { update: { twoFactorBackupCodes: JSON.stringify(updatedBackupCodes) } },
     });
 
     return user;

@@ -1,0 +1,108 @@
+# Custom Docker Compose for Reactive Resume with MySQL
+# Uses existing MySQL database instead of Postgres
+
+services:
+  # Storage (for image uploads and PDFs)
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"  # Minio API
+      - "9001:9001"  # Minio Console
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # Chrome Browser (for PDF generation and previews)
+  chrome:
+    image: browserless/chrome:latest
+    restart: unless-stopped
+    ports:
+      - "3200:3000"  # Chrome WebSocket port
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TOKEN: chrome_token
+      CONCURRENT: 10
+      MAX_QUEUE_LENGTH: 20
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Reactive Resume App (Frontend + Backend)
+  app:
+    image: amruthpillai/reactive-resume:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"  # Frontend
+      - "3100:3100"  # Backend API
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      # -- Environment Variables --
+      PORT: 3000
+      NODE_ENV: production
+
+      # -- URLs --
+      PUBLIC_URL: http://localhost:3000
+      PUBLIC_SERVER_URL: http://localhost:3100
+      STORAGE_URL: http://localhost:9000/default
+
+      # -- Printer (Chrome) --
+      CHROME_TOKEN: chrome_token
+      CHROME_URL: ws://chrome:3000
+
+      # -- Database (MySQL) --
+      DATABASE_URL: mysql://root:@host.docker.internal:3306/reactive_resume
+
+      # -- Auth --
+      ACCESS_TOKEN_SECRET: access_token_secret_change_this_in_production
+      REFRESH_TOKEN_SECRET: refresh_token_secret_change_this_in_production
+
+      # -- Emails --
+      MAIL_FROM: noreply@localhost
+      # SMTP_URL: smtp://user:pass@smtp:587 # Optional
+
+      # -- Storage (Minio) --
+      STORAGE_ENDPOINT: minio
+      STORAGE_PORT: 9000
+      STORAGE_REGION: us-east-1
+      STORAGE_BUCKET: default
+      STORAGE_ACCESS_KEY: minioadmin
+      STORAGE_SECRET_KEY: minioadmin
+      STORAGE_USE_SSL: "false"
+      STORAGE_SKIP_BUCKET_CHECK: "false"
+
+      # -- Feature Flags --
+      DISABLE_SIGNUPS: "false"
+      DISABLE_EMAIL_AUTH: "false"
+
+      # -- GitHub (OAuth, Optional) --
+      # GITHUB_CLIENT_ID:
+      # GITHUB_CLIENT_SECRET:
+      # GITHUB_CALLBACK_URL: http://localhost:3000/api/auth/github/callback
+
+      # -- Google (OAuth, Optional) --
+      # GOOGLE_CLIENT_ID:
+      # GOOGLE_CLIENT_SECRET:
+      # GOOGLE_CALLBACK_URL: http://localhost:3000/api/auth/google/callback
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  minio_data:

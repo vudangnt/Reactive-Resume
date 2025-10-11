@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { useLocalStorage } from "usehooks-ts";
 
+import { DigiPoolDialog } from "./_dialogs/digipool";
 import { GridView } from "./_layouts/grid";
 import { ListView } from "./_layouts/list";
 
@@ -63,6 +64,8 @@ export const ResumesPage = () => {
           </TabsContent>
         </ScrollArea>
       </Tabs>
+
+      <DigiPoolDialog />
     </>
   );
 };

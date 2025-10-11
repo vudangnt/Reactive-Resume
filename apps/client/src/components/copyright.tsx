@@ -14,25 +14,25 @@ export const Copyright = ({ className }: Props) => (
   >
     <span>
       <Trans>
-        Licensed under{" "}
+        Powered by{" "}
         <a
           target="_blank"
           rel="noopener noreferrer nofollow"
-          href="https://github.com/AmruthPillai/Reactive-Resume/blob/main/LICENSE.md"
+          href="https://digisource.vn"
         >
-          MIT
+          Digisource
         </a>
       </Trans>
     </span>
-    <span>{t`By the community, for the community.`}</span>
+    <span>{t`Professional Resume Builder & Analysis Platform`}</span>
     <span>
       <Trans>
-        A passion project by <a href="https://www.amruthpillai.com/">Amruth Pillai</a>
+        © 2025 <a href="https://digisource.vn" target="_blank" rel="noopener noreferrer">Digisource Technology</a>. All rights reserved.
       </Trans>
     </span>
 
-    <span className="mt-4">
-      {t`Reactive Resume`} {"v" + appVersion}
+    <span className="mt-4 text-[10px]">
+      {t`DigiPool Resume System`} {"v" + appVersion}
     </span>
   </div>
 );

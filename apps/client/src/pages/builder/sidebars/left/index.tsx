@@ -23,6 +23,7 @@ import { Icon } from "@/client/components/icon";
 import { UserAvatar } from "@/client/components/user-avatar";
 import { UserOptions } from "@/client/components/user-options";
 import { useResumeStore } from "@/client/stores/resume";
+import { QuickImport } from "../../_components/quick-import";
 
 import { BasicsSection } from "./sections/basics";
 import { SectionBase } from "./sections/shared/section-base";
@@ -162,6 +163,8 @@ export const LeftSidebar = () => {
 
       <ScrollArea orientation="vertical" className="h-screen flex-1 pb-16 lg:pb-0">
         <div ref={containterRef} className="grid gap-y-10 p-6 @container/left">
+          <QuickImport />
+          <Separator />
           <BasicsSection />
           <Separator />
           <SummarySection />

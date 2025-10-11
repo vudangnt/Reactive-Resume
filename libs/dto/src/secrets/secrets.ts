@@ -7,7 +7,13 @@ export const secretsSchema = z.object({
   lastSignedIn: z.date().nullable(),
   verificationToken: z.string().nullable(),
   twoFactorSecret: z.string().nullable(),
-  twoFactorBackupCodes: z.array(z.string()).default([]),
+  twoFactorBackupCodes: z.string().default("[]").transform((val) => {
+    try {
+      return JSON.parse(val);
+    } catch {
+      return [];
+    }
+  }),
   refreshToken: z.string().nullable(),
   resetToken: z.string().nullable(),
   userId: idSchema,

@@ -38,7 +38,12 @@ async function bootstrap() {
   );
 
   // CORS
-  app.enableCors({ credentials: true, origin: isHTTPS });
+  app.enableCors({ 
+    credentials: true, 
+    origin: [publicUrl, "http://localhost:3003", "http://localhost:5173"],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Origin', 'X-Requested-With']
+  });
 
   // Helmet - enabled only in production
   if (isHTTPS) app.use(helmet({ contentSecurityPolicy: false }));
