@@ -7,14 +7,6 @@ import {
   PencilSimpleIcon,
   TrashSimpleIcon,
 } from "@phosphor-icons/react";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@reactive-resume/ui";
 import { cn } from "@reactive-resume/utils";
 import { motion } from "framer-motion";
 
@@ -58,7 +50,7 @@ export const SectionListItem = ({
       initial={{ opacity: 0, y: -50 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -50 }}
-      className="border-x border-t bg-secondary/10 first-of-type:rounded-t last-of-type:rounded-b last-of-type:border-b"
+      className="group border-x border-t bg-secondary/10 first-of-type:rounded-t last-of-type:rounded-b last-of-type:border-b"
     >
       <div style={style} className="flex transition-opacity">
         {/* Drag Handle */}
@@ -74,38 +66,92 @@ export const SectionListItem = ({
         </div>
 
         {/* List Item */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <div
-              className={cn(
-                "flex-1 cursor-context-menu p-4 hover:bg-secondary-accent",
-                !visible && "opacity-50",
-              )}
-              onClick={onUpdate}
-            >
-              <h4 className="font-medium leading-relaxed">{title}</h4>
-              {description && <p className="text-xs leading-relaxed opacity-50">{description}</p>}
-            </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuCheckboxItem checked={visible} onCheckedChange={onToggleVisibility}>
-              <span className="-ml-0.5">{t`Visible`}</span>
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onUpdate}>
-              <PencilSimpleIcon size={14} />
-              <span className="ml-2">{t`Edit`}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onDuplicate}>
-              <CopySimpleIcon size={14} />
-              <span className="ml-2">{t`Copy`}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-error" onClick={onDelete}>
-              <TrashSimpleIcon size={14} />
-              <span className="ml-2">{t`Remove`}</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div
+          className={cn(
+            "flex-1 cursor-pointer p-4 hover:bg-secondary-accent",
+            !visible && "opacity-50",
+          )}
+          onClick={onUpdate}
+        >
+          <h4 className="font-medium leading-relaxed">{title}</h4>
+          {description && <p className="text-xs leading-relaxed opacity-50">{description}</p>}
+        </div>
+
+        {/* Quick Action Buttons */}
+        <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+          {/* Visibility Toggle */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleVisibility?.();
+            }}
+            className={cn(
+              "flex w-9 items-center justify-center transition-colors h-full",
+              "hover:bg-primary/10",
+              visible ? "text-primary" : "text-muted-foreground opacity-50",
+            )}
+            title={visible ? t`Hide` : t`Show`}
+          >
+            {visible ? (
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 3.5c-3.8 0-6.5 3.3-7.5 4.5 1 1.2 3.7 4.5 7.5 4.5s6.5-3.3 7.5-4.5c-1-1.2-3.7-4.5-7.5-4.5zm0 7.5c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3-1.3 3-3 3zm0-5c-1.1 0-2 0.9-2 2s0.9 2 2 2 2-0.9 2-2-0.9-2-2-2z"/>
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M13.5 2.5l-11 11 0.7 0.7 2.3-2.3c0.8 0.4 1.6 0.6 2.5 0.6 3.8 0 6.5-3.3 7.5-4.5-0.6-0.7-1.5-1.7-2.7-2.7l1.4-1.4-0.7-0.7zM8 11c-0.6 0-1.2-0.1-1.7-0.4l1.3-1.3c0.1 0 0.3 0 0.4 0 1.1 0 2-0.9 2-2 0-0.1 0-0.3 0-0.4l1.3-1.3c0.6 0.8 1 1.7 1 2.7 0 1.7-1.3 3-3 3zM2.5 8c0.5-0.6 1.2-1.4 2.1-2.1l1.4 1.4c-0.6 0.5-1 1.3-1 2.2 0 1.7 1.3 3 3 3 0.9 0 1.7-0.4 2.2-1l1.4 1.4c-0.9 0.7-2 1.1-3.1 1.1-3.8 0-6.5-3.3-7.5-4.5 0.4-0.5 0.9-1 1.5-1.5z"/>
+              </svg>
+            )}
+          </button>
+
+          {/* Edit Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onUpdate?.();
+            }}
+            className={cn(
+              "flex w-9 items-center justify-center transition-colors h-full",
+              "hover:bg-primary/10 hover:text-primary",
+            )}
+            title={t`Edit`}
+          >
+            <PencilSimpleIcon size={16} weight="bold" />
+          </button>
+
+          {/* Duplicate Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDuplicate?.();
+            }}
+            className={cn(
+              "flex w-9 items-center justify-center transition-colors h-full",
+              "hover:bg-primary/10 hover:text-primary",
+            )}
+            title={t`Duplicate`}
+          >
+            <CopySimpleIcon size={16} weight="bold" />
+          </button>
+
+          {/* Delete Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete?.();
+            }}
+            className={cn(
+              "flex w-9 items-center justify-center transition-colors h-full",
+              "hover:bg-error/10 hover:text-error",
+            )}
+            title={t`Delete`}
+          >
+            <TrashSimpleIcon size={16} weight="bold" />
+          </button>
+        </div>
       </div>
     </motion.section>
   );
