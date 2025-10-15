@@ -3,9 +3,9 @@ import {
   ArrowCounterClockwiseIcon,
   BroomIcon,
   ColumnsIcon,
+  DotsThreeIcon,
   EyeIcon,
   EyeSlashIcon,
-  ListIcon,
   PencilSimpleIcon,
   PlusIcon,
   TrashSimpleIcon,
@@ -17,8 +17,6 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -27,7 +25,9 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   Input,
+  Tooltip,
 } from "@reactive-resume/ui";
+import { cn } from "@reactive-resume/utils";
 import get from "lodash.get";
 import { useMemo } from "react";
 
@@ -77,59 +77,89 @@ export const SectionOptions = ({ id }: Props) => {
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <ListIcon weight="bold" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="mr-4 w-48">
-        {hasItems && (
-          <>
-            <DropdownMenuItem onClick={onCreate}>
-              <PlusIcon />
-              <span className="ml-2">{t`Add a new item`}</span>
-            </DropdownMenuItem>
-            <DropdownMenuCheckboxItem
-              checked={section.separateLinks}
-              onCheckedChange={toggleSeperateLinks}
-            >
-              <span className="ml-0">{t`Separate Links`}</span>
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuSeparator />
-          </>
-        )}
+    <>
+      {/* Level 1 Actions - Direct Buttons */}
+      {hasItems && (
+        <Tooltip content={t`Add a new item`}>
+          <Button variant="ghost" size="icon" onClick={onCreate}>
+            <PlusIcon size={18} weight="bold" />
+          </Button>
+        </Tooltip>
+      )}
 
-        <DropdownMenuGroup>
-          <DropdownMenuItem onClick={toggleVisibility}>
-            {section.visible ? <EyeIcon /> : <EyeSlashIcon />}
-            <span className="ml-2">{section.visible ? t`Hide` : t`Show`}</span>
-          </DropdownMenuItem>
+      <Tooltip content={section.visible ? t`Hide section` : t`Show section`}>
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={toggleVisibility}
+          className={cn(!section.visible && "text-muted-foreground")}
+        >
+          {section.visible ? <EyeIcon size={18} weight="bold" /> : <EyeSlashIcon size={18} weight="bold" />}
+        </Button>
+      </Tooltip>
+
+      {hasItems && (
+        <Tooltip content={t`Reset items`}>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={onResetItems}
+            disabled={!hasItems}
+          >
+            <BroomIcon size={18} weight="bold" />
+          </Button>
+        </Tooltip>
+      )}
+
+      {isCustomSection && (
+        <Tooltip content={t`Remove section`}>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={onRemove}
+            className="text-error hover:text-error"
+          >
+            <TrashSimpleIcon size={18} weight="bold" />
+          </Button>
+        </Tooltip>
+      )}
+
+      {/* Level 2 Options - Dropdown Menu */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon">
+            <DotsThreeIcon size={18} weight="bold" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-64">
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <PencilSimpleIcon />
-              <span className="ml-2">{t`Rename`}</span>
+              <span className="ml-2">{t`Rename Section`}</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              <div className="relative col-span-2">
+              <div className="relative p-2">
                 <Input
                   id={`sections.${id}.name`}
                   value={section.name}
+                  placeholder={t`Section name`}
                   onChange={(event) => {
                     setValue(`sections.${id}.name`, event.target.value);
                   }}
                 />
                 <Button
                   size="icon"
-                  variant="link"
-                  className="absolute inset-y-0 right-0"
+                  variant="ghost"
+                  className="absolute right-2 top-2 h-8 w-8"
                   onClick={onResetName}
+                  title={t`Reset to default name`}
                 >
-                  <ArrowCounterClockwiseIcon />
+                  <ArrowCounterClockwiseIcon size={14} />
                 </Button>
               </div>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
+
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <ColumnsIcon />
@@ -145,18 +175,20 @@ export const SectionOptions = ({ id }: Props) => {
               </DropdownMenuRadioGroup>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={!hasItems} onClick={onResetItems}>
-          <BroomIcon />
-          <span className="ml-2">{t`Reset`}</span>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-error" disabled={!isCustomSection} onClick={onRemove}>
-          <TrashSimpleIcon />
-          <span className="ml-2">{t`Remove`}</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+
+          {hasItems && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem
+                checked={section.separateLinks}
+                onCheckedChange={toggleSeperateLinks}
+              >
+                <span className="ml-0">{t`Separate Links`}</span>
+              </DropdownMenuCheckboxItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 };

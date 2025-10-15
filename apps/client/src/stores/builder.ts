@@ -15,6 +15,8 @@ type Panel = {
   size: number;
   setSize: (size: number) => void;
   handle: PanelHandle;
+  collapsed: boolean;
+  setCollapsed: (collapsed: boolean) => void;
 };
 
 type BuilderState = {
@@ -34,6 +36,7 @@ type BuilderState = {
 
 type BuilderActions = {
   toggle: (side: "left" | "right") => void;
+  togglePanel: (side: "left" | "right") => void;
 };
 
 export const useBuilderStore = create<BuilderState & BuilderActions>()(
@@ -68,9 +71,15 @@ export const useBuilderStore = create<BuilderState & BuilderActions>()(
     panel: {
       left: {
         size: 0,
+        collapsed: false,
         setSize: (size) => {
           set((state) => {
             state.panel.left.size = size;
+          });
+        },
+        setCollapsed: (collapsed) => {
+          set((state) => {
+            state.panel.left.collapsed = collapsed;
           });
         },
         handle: {
@@ -84,9 +93,15 @@ export const useBuilderStore = create<BuilderState & BuilderActions>()(
       },
       right: {
         size: 0,
+        collapsed: false,
         setSize: (size) => {
           set((state) => {
             state.panel.right.size = size;
+          });
+        },
+        setCollapsed: (collapsed) => {
+          set((state) => {
+            state.panel.right.collapsed = collapsed;
           });
         },
         handle: {
@@ -102,6 +117,11 @@ export const useBuilderStore = create<BuilderState & BuilderActions>()(
     toggle: (side) => {
       set((state) => {
         state.sheet[side].open = !state.sheet[side].open;
+      });
+    },
+    togglePanel: (side) => {
+      set((state) => {
+        state.panel[side].collapsed = !state.panel[side].collapsed;
       });
     },
   })),

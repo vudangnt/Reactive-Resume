@@ -1,5 +1,5 @@
 import { t } from "@lingui/macro";
-import { PlusCircleIcon, PlusIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, PlusCircleIcon, PlusIcon } from "@phosphor-icons/react";
 import type {
   Award,
   Certification,
@@ -15,13 +15,14 @@ import type {
   Skill,
   Volunteer,
 } from "@reactive-resume/schema";
-import { Button, ScrollArea, Separator } from "@reactive-resume/ui";
+import { Button, ScrollArea, Separator, Tooltip } from "@reactive-resume/ui";
 import { Fragment, useRef } from "react";
 import { Link } from "react-router";
 
 import { Icon } from "@/client/components/icon";
 import { UserAvatar } from "@/client/components/user-avatar";
 import { UserOptions } from "@/client/components/user-options";
+import { useBuilderStore } from "@/client/stores/builder";
 import { useResumeStore } from "@/client/stores/resume";
 import { QuickImport } from "../../_components/quick-import";
 
@@ -33,6 +34,7 @@ import { SummarySection } from "./sections/summary";
 export const LeftSidebar = () => {
   const containterRef = useRef<HTMLDivElement | null>(null);
 
+  const togglePanel = useBuilderStore((state) => state.togglePanel);
   const addSection = useResumeStore((state) => state.addSection);
   const customSections = useResumeStore((state) => state.resume.data.sections.custom);
 
@@ -154,11 +156,24 @@ export const LeftSidebar = () => {
           />
         </div>
 
-        <UserOptions>
-          <Button size="icon" variant="ghost" className="rounded-full">
-            <UserAvatar size={28} />
-          </Button>
-        </UserOptions>
+        <div className="flex flex-col items-center gap-y-2">
+          <UserOptions>
+            <Button size="icon" variant="ghost" className="rounded-full">
+              <UserAvatar size={28} />
+            </Button>
+          </UserOptions>
+          
+          <Tooltip content={t`Hide sidebar`} side="right">
+            <Button 
+              size="icon" 
+              variant="ghost" 
+              className="size-8 rounded-full"
+              onClick={() => togglePanel("left")}
+            >
+              <CaretLeftIcon size={14} weight="bold" />
+            </Button>
+          </Tooltip>
+        </div>
       </div>
 
       <ScrollArea orientation="vertical" className="h-screen flex-1 pb-16 lg:pb-0">

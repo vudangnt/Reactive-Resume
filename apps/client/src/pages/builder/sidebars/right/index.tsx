@@ -1,9 +1,11 @@
 import { t } from "@lingui/macro";
-import { ScrollArea, Separator } from "@reactive-resume/ui";
+import { CaretRightIcon } from "@phosphor-icons/react";
+import { Button, ScrollArea, Separator, Tooltip } from "@reactive-resume/ui";
 import { useRef } from "react";
 
 import { Copyright } from "@/client/components/copyright";
 import { ThemeSwitch } from "@/client/components/theme-switch";
+import { useBuilderStore } from "@/client/stores/builder";
 
 import { CssSection } from "./sections/css";
 import { ExportSection } from "./sections/export";
@@ -20,6 +22,7 @@ import { SectionIcon } from "./shared/section-icon";
 
 export const RightSidebar = () => {
   const containterRef = useRef<HTMLDivElement | null>(null);
+  const togglePanel = useBuilderStore((state) => state.togglePanel);
 
   const scrollIntoView = (selector: string) => {
     const section = containterRef.current?.querySelector(selector);
@@ -55,7 +58,16 @@ export const RightSidebar = () => {
       </ScrollArea>
 
       <div className="hidden basis-12 flex-col items-center justify-between bg-secondary-accent/30 py-4 sm:flex">
-        <div />
+        <Tooltip content={t`Hide sidebar`} side="left">
+          <Button 
+            size="icon" 
+            variant="ghost" 
+            className="size-8 rounded-full"
+            onClick={() => togglePanel("right")}
+          >
+            <CaretRightIcon size={14} weight="bold" />
+          </Button>
+        </Tooltip>
 
         <div className="flex flex-col items-center justify-center gap-y-2">
           <SectionIcon

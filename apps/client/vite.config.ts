@@ -22,9 +22,19 @@ export default defineConfig({
   },
 
   server: {
-    host: true,
+    host: '0.0.0.0',
     port: 5173,
+    strictPort: false,
     fs: { allow: [searchForWorkspaceRoot(process.cwd())] },
+    hmr: {
+      clientPort: 3003,
+    },
+    proxy: {
+      '/artboard': {
+        target: 'http://localhost:6173',
+        changeOrigin: true,
+      },
+    },
   },
 
   optimizeDeps: {
@@ -44,6 +54,18 @@ export default defineConfig({
     }),
     lingui(),
     nxViteTsPaths(),
+    {
+      name: 'allow-docker-host',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          // Allow requests from Docker containers by modifying the host header
+          if (req.headers.host?.includes('host.docker.internal')) {
+            req.headers.host = 'localhost:3003';
+          }
+          next();
+        });
+      },
+    },
   ],
 
   test: {
@@ -55,6 +77,10 @@ export default defineConfig({
   resolve: {
     alias: {
       "@/client/": `${searchForWorkspaceRoot(process.cwd())}/apps/client/src/`,
+      path: 'path-browserify',
+      url: `${searchForWorkspaceRoot(process.cwd())}/apps/client/src/polyfills/url-stub.js`,
+      fs: `${searchForWorkspaceRoot(process.cwd())}/apps/client/src/polyfills/fs-stub.js`,
+      'source-map-js': `${searchForWorkspaceRoot(process.cwd())}/apps/client/src/polyfills/source-map-stub.js`,
     },
   },
 
