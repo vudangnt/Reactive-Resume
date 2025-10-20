@@ -61,23 +61,22 @@ export const routes = createRoutesFromElements(
       </Route>
 
       <Route path="dashboard">
+        <Route element={<DashboardLayout />}>
+          <Route path="resumes" element={<ResumesPage />} />
+          <Route index element={<Navigate replace to="/dashboard/resumes" />} />
+        </Route>
         <Route element={<AuthGuard />}>
           <Route element={<DashboardLayout />}>
-            <Route path="resumes" element={<ResumesPage />} />
             <Route path="settings" element={<SettingsPage />} />
-
-            <Route index element={<Navigate replace to="/dashboard/resumes" />} />
           </Route>
         </Route>
       </Route>
 
       <Route path="builder">
-        <Route element={<AuthGuard />}>
-          <Route element={<BuilderLayout />}>
-            <Route path=":id" loader={builderLoader} element={<BuilderPage />} />
+        <Route element={<BuilderLayout />}>
+          <Route path=":id" loader={builderLoader} element={<BuilderPage />} />
 
-            <Route index element={<Navigate replace to="/dashboard/resumes" />} />
-          </Route>
+          <Route index element={<Navigate replace to="/dashboard/resumes" />} />
         </Route>
       </Route>
 

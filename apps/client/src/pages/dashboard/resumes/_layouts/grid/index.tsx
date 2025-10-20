@@ -1,36 +1,22 @@
 import { sortByDate } from "@reactive-resume/utils";
 import { AnimatePresence, motion } from "framer-motion";
 
-import { useResumes } from "@/client/services/resume";
+import { usePublicResumes } from "@/client/services/resume/resumes-public";
 
 import { BaseCard } from "./_components/base-card";
-import { CreateResumeCard } from "./_components/create-card";
-import { DigiPoolCard } from "./_components/digipool-card";
-import { ImportResumeCard } from "./_components/import-card";
+import { CreateResumeCardPublic } from "./_components/create-card-public";
 import { ResumeCard } from "./_components/resume-card";
 
 export const GridView = () => {
-  const { resumes, loading } = useResumes();
+  const { resumes, loading } = usePublicResumes();
+
 
   return (
     <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }}>
-        <CreateResumeCard />
+        <CreateResumeCardPublic />
       </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0, x: -50 }}
-        animate={{ opacity: 1, x: 0, transition: { delay: 0.1 } }}
-      >
-        <ImportResumeCard />
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, x: -50 }}
-        animate={{ opacity: 1, x: 0, transition: { delay: 0.2 } }}
-      >
-        <DigiPoolCard />
-      </motion.div>
 
       {loading &&
         Array.from({ length: 4 }).map((_, i) => (

@@ -46,6 +46,22 @@ export class ResumeService {
     });
   }
 
+  async createAnonymous(createResumeDto: CreateResumeDto) {
+    const data = deepmerge(defaultResumeData, {
+      basics: { name: "Anonymous User", email: "", picture: { url: "" } },
+    } satisfies DeepPartial<ResumeData>);
+
+    return this.prisma.resume.create({
+      data: {
+        data,
+        userId: null, // Anonymous resume
+        title: createResumeDto.title,
+        visibility: createResumeDto.visibility,
+        slug: createResumeDto.slug ?? slugify(createResumeDto.title),
+      },
+    });
+  }
+
   import(userId: string, importResumeDto: ImportResumeDto) {
     const randomTitle = generateRandomName();
 

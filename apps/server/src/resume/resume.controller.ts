@@ -58,6 +58,20 @@ export class ResumeController {
     }
   }
 
+  @Post("anonymous")
+  async createAnonymous(@Body() createResumeDto: CreateResumeDto) {
+    try {
+      return await this.resumeService.createAnonymous(createResumeDto);
+    } catch (error) {
+      if (error instanceof PrismaClientKnownRequestError && error.code === "P2002") {
+        throw new BadRequestException(ErrorMessage.ResumeSlugAlreadyExists);
+      }
+
+      Logger.error(error);
+      throw new InternalServerErrorException(error);
+    }
+  }
+
   @Post("import")
   @UseGuards(TwoFactorGuard)
   async import(@User() user: UserEntity, @Body() importResumeDto: unknown) {

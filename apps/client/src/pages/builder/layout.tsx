@@ -30,7 +30,6 @@ const onOpenAutoFocus = (event: Event) => {
 
 const OutletSlot = () => (
   <>
-    <BuilderHeader />
 
     <div className="absolute inset-0">
       <Outlet />

@@ -1,5 +1,5 @@
 import { t } from "@lingui/macro";
-import { FadersHorizontalIcon, ReadCvLogoIcon } from "@phosphor-icons/react";
+import { ReadCvLogoIcon } from "@phosphor-icons/react";
 import { Button, KeyboardShortcut, Separator } from "@reactive-resume/ui";
 import { cn } from "@reactive-resume/utils";
 import { motion } from "framer-motion";
@@ -8,9 +8,6 @@ import useKeyboardShortcut from "use-keyboard-shortcut";
 
 import { Copyright } from "@/client/components/copyright";
 import { Icon } from "@/client/components/icon";
-import { UserAvatar } from "@/client/components/user-avatar";
-import { UserOptions } from "@/client/components/user-options";
-import { useUser } from "@/client/services/user";
 
 type Props = {
   className?: string;
@@ -67,7 +64,6 @@ type SidebarProps = {
 };
 
 export const Sidebar = ({ setOpen }: SidebarProps) => {
-  const { user } = useUser();
   const navigate = useNavigate();
 
   useKeyboardShortcut(["shift", "r"], () => {
@@ -75,10 +71,6 @@ export const Sidebar = ({ setOpen }: SidebarProps) => {
     setOpen?.(false);
   });
 
-  useKeyboardShortcut(["shift", "s"], () => {
-    void navigate("/dashboard/settings");
-    setOpen?.(false);
-  });
 
   const sidebarItems: SidebarItem[] = [
     {
@@ -86,12 +78,6 @@ export const Sidebar = ({ setOpen }: SidebarProps) => {
       name: t`Resumes`,
       shortcut: "⇧R",
       icon: <ReadCvLogoIcon />,
-    },
-    {
-      path: "/dashboard/settings",
-      name: t`Settings`,
-      shortcut: "⇧S",
-      icon: <FadersHorizontalIcon />,
     },
   ];
 
@@ -114,15 +100,6 @@ export const Sidebar = ({ setOpen }: SidebarProps) => {
       </div>
 
       <div className="flex-1" />
-
-      <Separator className="opacity-50" />
-
-      <UserOptions>
-        <Button size="lg" variant="ghost" className="w-full justify-start px-3">
-          <UserAvatar size={24} className="mr-3" />
-          <span>{user?.name}</span>
-        </Button>
-      </UserOptions>
 
       <Copyright className="ml-2" />
     </div>
